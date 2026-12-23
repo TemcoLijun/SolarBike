@@ -1,0 +1,19 @@
+#ifndef TARGET44_H
+#define TARGET44_H
+#ifdef MPPT_BENCH47
+/* V44 paired raw/meter observation on 490 ohms. Bench estimate only. */
+enum { CAL_RAW=53167u, CAL_METER=52600u, METER_GOAL44=54600u,
+       CENTER44=(1u*METER_GOAL44*CAL_RAW+CAL_METER/2)/CAL_METER,
+       CV_RESUME_MV=CENTER44-50u, CV_TARGET_MV=CENTER44+50u,
+       RAW_TRIP=CENTER44+350u };
+_Static_assert(CENTER44==55189u,"V47 feedback scale");
+#else
+enum {
+    CAL_RAW=52324u, CAL_METER=51000u, METER_GOAL44=52000u,
+    CENTER44=(1u*METER_GOAL44*CAL_RAW+CAL_METER/2)/CAL_METER,
+    CV_RESUME_MV=CENTER44-50u, CV_TARGET_MV=CENTER44+50u,
+    RAW_TRIP=53700u
+};
+_Static_assert(CENTER44==53350u && CENTER44+300u<RAW_TRIP,"CV calibration");
+#endif
+#endif
