@@ -69,8 +69,10 @@ int main(void)
 {
     struct runtime state = {.zero_min = 4095u};
     struct runtime *r = &state;
+    /* 先关断半桥，再初始化 ADC、系统时基、CAN 和独立看门狗。 */
     initialize_board(r);
     uint32_t watchdog_tick = milliseconds;
+    /* 启动电流监测和 TIM2 微秒计时，无故障时初始化升压定时器。 */
     initialize_timers(r);
     uint16_t last_regulation_tick = (uint16_t)REG32(0x40000024u);
     uint32_t last_sample = milliseconds;
@@ -93,6 +95,7 @@ int main(void)
                 r->startup_complete = 1;
             if (!r->regulation_fault && regulation_due && r->startup_complete) {
                 last_regulation_tick = regulation_tick;
+                /* 快速采样并检查保护，按状态执行预充或连续 PWM。返回 0 时跳过本轮耗时统计和 CAN 轮询。 */
                 if (!control_step(r, regulation_now, regulation_tick))
                     continue;
                 r->control_us += (uint16_t)(REG32(0x40000024u) - regulation_tick);
@@ -105,12 +108,19 @@ int main(void)
         }
         /* 进入慢循环。沿用固定的 500 ms 时间基准，避免把处理耗时累加到每个窗口。 */
         last_sample += REPORT_MS;
+        /* 检查 CAN 初始化和发送邮箱状态，满足重试条件时重新初始化 CAN。 */
         recover_can(r);
+
         struct readings frame = {0};
+        /* 采集输入电压、电流、输出电压和三路温度，更新输入显示缓存。 */
         sample_inputs(r, &frame);
+        /* 按最高温度决定是否停驱或恢复。退出热暂停后重新验载。 */
         update_temperature(r, &frame);
+        /* 读取输出电流采样，处理温度传感器故障。启动时用五次采样校准电流零点并设置过流阈值。 */
         check_current_zero(r, &frame);
+        /* 汇总本窗口的测量值、故障和脉冲统计，标记待发报文，交给 can_poll() 分批发送。 */
         queue_telemetry(r, &frame);
+        /* 将校准后的输出电压和换算后的输出电流写入显示缓存。 */
         display_output(&frame);
     }
 }
