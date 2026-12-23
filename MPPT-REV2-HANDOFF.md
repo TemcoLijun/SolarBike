@@ -1,12 +1,14 @@
 # SolarBike MPPT 快速交接 · 2026-12-23
 
-**当前 [V68 DC](firmware/mppt_rev2/build/mppt_rev2_v68_dc.hex)，[说明](firmware/mppt_rev2/V68.md)，12Fh 首字节 44h，已实测，第 246 秒持续掉压，第 342 秒 04 锁停。** 仅隔离 24V、0.4A 限流、490Ω 电阻、无电池。V67 新一轮[完整记录](captures/V67_20261223_114812/frames.csv)和[趋势图](captures/V67_20261223_114812/run.svg)覆盖之前缺失的拐点。197s 53.636V，198s 52.759V、38.8°C、30036 脉冲/半秒，314s 142h=04 15 86 5B C9 74 23 00。掉压期间面板 CV 24V 0.36A，未精确同步。初始损耗原因待查。
+**当前 [V69 DC](firmware/mppt_rev2/build/mppt_rev2_v69_dc.hex)，[重构说明](firmware/mppt_rev2/V69.md)，[主入口](firmware/mppt_rev2/v69/main.c)，12Fh 首字节 45h。仅完成离线验证，未上板。** 继承 V68 的控制和保护策略，持续掉压仍待排查。仅隔离 24V、限流 0.4A、490Ω 电阻台架，无电池。V68 基线在本地提交 c77151c。
+
+**上一版 [V68 DC](firmware/mppt_rev2/build/mppt_rev2_v68_dc.hex)，[说明](firmware/mppt_rev2/V68.md)，12Fh 首字节 44h，已实测，第 246 秒持续掉压，第 342 秒 04 锁停。** 仅隔离 24V、0.4A 限流、490Ω 电阻、无电池。V67 新一轮[完整记录](captures/V67_20261223_114812/frames.csv)和[趋势图](captures/V67_20261223_114812/run.svg)覆盖之前缺失的拐点。197s 53.636V，198s 52.759V、38.8°C、30036 脉冲/半秒，314s 142h=04 15 86 5B C9 74 23 00。掉压期间面板 CV 24V 0.36A，未精确同步。初始损耗原因待查。
 
 **上一版 [V67 DC](firmware/mppt_rev2/build/mppt_rev2_v67_dc.hex)，[说明](firmware/mppt_rev2/V67.md)，已上板，实测约 53.88V、间歇发波。旧版 [V66 DC](firmware/mppt_rev2/build/mppt_rev2_v66_dc.hex)，[说明](firmware/mppt_rev2/V66.md)，实测输出跌落锁存。旧版 [V65 DC](firmware/mppt_rev2/build/mppt_rev2_v65_dc.hex)，[说明](firmware/mppt_rev2/V65.md)，上电短暂输出后停止，未读到停机原因。旧版 [V64 DC](firmware/mppt_rev2/build/mppt_rev2_v64_dc.hex) 实测反复接管，见 [V64](firmware/mppt_rev2/V64.md)。旧版 [V62 DC](firmware/mppt_rev2/build/mppt_rev2_v62_dc.hex) 未实测，见 [V62](firmware/mppt_rev2/V62.md)。[V61 DC](firmware/mppt_rev2/build/mppt_rev2_v61_dc.hex)，[说明](firmware/mppt_rev2/V61.md)，已实测。上一版 [V60 DC](firmware/mppt_rev2/build/mppt_rev2_v60_dc.hex)，[说明](firmware/mppt_rev2/V60.md)，未实测。上一版 [V59 DC](firmware/mppt_rev2/build/mppt_rev2_v59_dc.hex)，[版本说明](firmware/mppt_rev2/V59.md)，已实测，恢复后能重新升压，热机持续失压。V58 已实测，冷启动曾过 50V，持续掉压且热恢复后反复接管。详见 [V58 说明](firmware/mppt_rev2/V58.md)。V57 DC 首次实测输出约 13V，V56 没有实测记录。启动卡在 25～27V 和热机掉到约 43V 是两个独立问题，均未确认解决。** 新对话先读本页，按需查 [V57 说明](firmware/mppt_rev2/V57.md) 和 [完整历史](MPPT-REV2-HISTORY-through-V57.md)。
 
 ## 下一步
 
-1. 有新数据先看 12Fh 首字节是否为 44h（V67 为 43h）（V66 为 42h）（V65 为 41h）（V64 为 40h）（V61 为 3Dh）（V60 为 3Ch），再用 146h 运行秒数排除重启。优先用已有 PCAN 截图或 Trace、万用表和电源读数。用户偏好中文、简洁、少反复测量。修改固件时列出文件、HEX 路径和验证边界，保留旧版。
+1. 有新数据先看 12Fh 首字节是否为 45h（V68 为 44h）（V67 为 43h）（V66 为 42h）（V65 为 41h）（V64 为 40h）（V61 为 3Dh）（V60 为 3Ch），再用 146h 运行秒数排除重启。优先用已有 PCAN 截图或 Trace、万用表和电源读数。用户偏好中文、简洁、少反复测量。修改固件时列出文件、HEX 路径和验证边界，保留旧版。
 2. 卡在 25～27V 时看 143h 负载识别、141h 首字节是否连续驱动、14Ah 进入和退出次数的变化、14Bh 的预充进度。区分从未接管和反复退出。不要只改门槛。V56 起要求连续三轮各返回至少 4 个启动脉冲且时序余量足够，失败后等待至少 100ms。
 3. 能升压但随后掉压时，对照 14Ch 温控状态、147h 第五字节和 14Dh 最后两字节。若 147h 为 06 且命令等于非零上限，控制已到时序上限。结合 141h、142h 和电源 CV/CC 判断。避免把冷启动波形与热机连续 PWM 比较。不要把仿真当实测。
 4. 重点记录同一次运行的启动、稳定、掉压或热暂停、恢复。按 V57 实测节拍更新 tests/cold57.inc，模型 V57 停在 13.35V，V58 模型能进入连续运行，但未复现热恢复失败。禁止用旧结果宣称已能接电池。

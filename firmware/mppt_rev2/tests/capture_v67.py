@@ -1,4 +1,4 @@
-"""V67/V68 passive telemetry capture. Run with --replay FILE to check legacy logs."""
+"""V67/V68/V69 passive telemetry capture. Run with --replay FILE to check legacy logs."""
 import argparse
 import csv
 import ctypes as c
@@ -53,7 +53,7 @@ def replay(path):
 
 
 def capture(seconds):
-    out = Path(__file__).resolve().parents[3]/'captures'/datetime.now().strftime('V67_%Y%m%d_%H%M%S')
+    out = Path(__file__).resolve().parents[3]/'captures'/datetime.now().strftime('MPPT_%Y%m%d_%H%M%S')
     out.mkdir(parents=True)
     print(out, flush=True)
     d = c.WinDLL('C:/Windows/System32/PCANBasic.dll')
@@ -87,7 +87,7 @@ def capture(seconds):
                                fault,field(0x12f,0),event]
                         row.extend([field(0x14e,i,fmt) for i,fmt in
                                     [(0,'B'),(1,'B'),(2,'H'),(4,'H'),(6,'H')]]
-                                   if field(0x12f,0)==68 else [None]*5)
+                                   if field(0x12f,0) in (68,69) else [None]*5)
                         rows.writerow(row)
                         if event or last < 3:
                             print(row,flush=True)
