@@ -1,6 +1,9 @@
 /* DC resistor bench. Continuous drive requests only the measured pattern.
  * Electrical limits may shorten it or inhibit the timer. No PI or tracker. */
 #include "controller.h"
+#ifdef BENCH70
+#include "taper70.h"
+#endif
 enum { TRIP66=(OUTPUT_MA*4095u+6599u)/6600u };
 struct regulation loop42;
 struct source pv48;
@@ -52,8 +55,15 @@ unsigned demand42(unsigned pv,unsigned bat,unsigned counts,unsigned scale)
 #else
     loop42.reason=w==MAX_OVER42 ? 8u:TIMING;
 #endif
-    loop42.demand=w*256;
     pv48.cap=pv48.ceiling=w;
+#ifdef BENCH70
+    unsigned request=taper70(bat);
+    if (request<w) {
+        w=request;
+        loop42.reason=TAPER70;
+    }
+#endif
+    loop42.demand=w*256;
     return w;
 }
 

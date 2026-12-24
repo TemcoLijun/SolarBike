@@ -57,6 +57,7 @@ param(
     [switch]$Bench38,
     [switch]$Bench39,
     [switch]$Replay63,
+    [switch]$Bench70,
     [switch]$Bench69,
     [switch]$Bench68,
     [switch]$Bench67,
@@ -594,7 +595,7 @@ try {
         $sources += @("boost_control.c","charge_guard.c","charger30.c","shadow30.c")
     }
     $optimization = if ($BenchBoost46VCv18) { "-O2" } else { "-Os" }
-    $controlBuilds = @("Bench52","Solar52","Bench53","Bench54","Solar54","Bench55","Bench56","Bench57","Solar57","Bench58","Bench59","Bench60","Bench61","Bench62","Replay63","Bench64","Bench65","Bench66","Bench67","Bench68","Bench69")
+    $controlBuilds = @("Bench52","Solar52","Bench53","Bench54","Solar54","Bench55","Bench56","Bench57","Solar57","Bench58","Bench59","Bench60","Bench61","Bench62","Replay63","Bench64","Bench65","Bench66","Bench67","Bench68","Bench69","Bench70")
     $selected = @($controlBuilds | Where-Object { $PSBoundParameters[$_] })
     if ($selected.Count) {
         if ($selected.Count -ne 1) { throw "Choose one firmware version" }
@@ -609,7 +610,11 @@ try {
             $defines = @("-DMPPT_BENCH_PROTECTION")
             $output = "build/mppt_rev2_v63_scope_only"
         }
-        if ($Bench58 -or $Bench59 -or $Bench60 -or $Bench61 -or $Bench62 -or $Bench64 -or $Bench65 -or $Bench66 -or $Bench67 -or $Bench68 -or $Bench69) {
+        if ($Bench70) {
+            $defines += @("-DSOFT54","-DBENCH55","-DBENCH56","-DCONTROL57","-DBENCH58","-DBENCH60","-DBENCH61","-DBENCH62","-DBENCH64","-DBENCH65","-DBENCH66","-DBENCH67","-DBENCH68","-DBENCH70")
+            $sources = @("startup.c","v69/main.c","control/direct66.c")
+            $output = "build/mppt_rev2_v70_dc"
+        } elseif ($Bench58 -or $Bench59 -or $Bench60 -or $Bench61 -or $Bench62 -or $Bench64 -or $Bench65 -or $Bench66 -or $Bench67 -or $Bench68 -or $Bench69) {
             $defines += @("-DSOFT54","-DBENCH55","-DBENCH56","-DCONTROL57","-DBENCH58")
             $output = "build/mppt_rev2_v58_dc"
             if ($Bench66 -or $Bench67 -or $Bench68 -or $Bench69) {

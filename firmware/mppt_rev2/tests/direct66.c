@@ -21,7 +21,13 @@ static void replay68(void)
     assert(!out[0] && !out[1]);
     assert(demand42(22705,53328,60,1000)==54 && loop42.reason==TIMING);
     assert(demand42(30000,54000,60,1000)==41 && loop42.reason==TIMING);
+#ifdef BENCH70
+    assert(available54(26000,54900)==49);
+    assert(demand42(26000,54900,60,1000)==36 && pv48.ceiling==49);
+    assert(!demand42(26000,54900,60,hold67(0,54900) ? 0 : 1000));
+#else
     assert(demand42(26000,54900,60,1000)==49 && loop42.reason==TIMING);
+#endif
     for(unsigned pv=10000;pv<=30000;pv+=25)
         for(unsigned bat=pv+1;bat<RAW_TRIP;bat+=37){
             unsigned w=available54(pv,bat);
@@ -65,6 +71,27 @@ int main(void)
 #ifdef BENCH68
     replay68();
 #endif
+#endif
+#ifdef BENCH70
+    for (unsigned pv=10000;pv<=30000;pv+=100) {
+        unsigned previous=MAX_OVER42;
+        for (unsigned bat=54000;bat<HOLD67;bat++) {
+            unsigned cap=available54(pv,bat);
+            unsigned budget=1368000u/(pv+1000u);
+            if (cap>budget) cap=budget;
+            if (cap>MAX_OVER42) cap=MAX_OVER42;
+            unsigned w=demand42(pv,bat,60,1000);
+            assert(w && w<=cap && pv48.ceiling==cap && loop42.demand==w*256);
+            assert((loop42.reason==11)==(w<cap));
+            if (bat>54000) assert(w+1>=previous && w<=previous+1);
+            previous=w;
+        }
+    }
+    assert(demand42(23000,54512,60,1000)==44);
+    assert(demand42(23000,53000,60,1000)==available54(23000,53000));
+    assert(!demand42(23000,54512,CC39,1000));
+    assert(!demand42(23000,54512,60,0));
+    puts("V70 taper, release and limits OK");
 #endif
     struct supervisor57 s={0};
     struct load38 l={.state=DRIVE38};

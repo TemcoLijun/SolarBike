@@ -22,13 +22,15 @@ builds = [
 builds.insert(0,(68,builds[0][1]+["BENCH68"],False))
 if (root/"build/mppt_rev2_v69_dc.hex").exists():
     builds.insert(0,(69,builds[0][1],False))
+if (root/"build/mppt_rev2_v70_dc.hex").exists():
+    builds.insert(0,(70,builds[0][1]+["BENCH70"],False))
 for version,defs,solar in builds:
   for mode in (["dc","solar"] if solar else ["dc"]):
     flags=["-D"+d for d in defs]
     if mode=="solar": flags.append("-DSOLAR52")
     name=f"{mode}{version}"
     exe=root/"build"/("test52_"+name+".exe")
-    sources=(["control/direct66.c","tests/direct66.c"] if version in (66,67,68,69) else
+    sources=(["control/direct66.c","tests/direct66.c"] if version in (66,67,68,69,70) else
              ["control/controller.c","control/mppt.c","tests/control_test.c"])
     subprocess.run([zig,"cc","-std=c11","-Icontrol",*flags,*sources,
                     "-o",str(exe)],cwd=root,check=True)
